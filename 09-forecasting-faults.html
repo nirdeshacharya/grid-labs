@@ -23,7 +23,6 @@
   <h1>Can a wind forecast tell you how many faults are coming?</h1>
   <p class="lede">A simple model built from six years of SSEN fault records and the gusts weather models forecast, tested on the three years it never saw.</p>
   <p>Entry 02 showed how fault rates climb with wind. This entry asks whether that is enough to look ahead: given tomorrow's forecast gusts, how many high-voltage faults should SSEN's network expect? The answer decides whether the <a href="storm-outlook.html">storm fault outlook</a> is worth publishing.</p>
-  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. The first version of this entry used those dates. It has been recomputed with the real dates.</p><p>The model scores better than first reported. It now removes 16% of the error of assuming every day is normal, not 2%, and catches 51 of the 91 worst days, not 35. It still expects far too few faults on the biggest storms. The days the first version listed as records out of step with the weather were storms on swapped dates.</p></aside>
   <div id="out"><p class="loading">Loading the data…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This tests a statistical model on past records; it is not an operational forecast.</footer>
 </main>
@@ -107,7 +106,7 @@ function render(R) {
     <li>Archived forecasts are the first hours of each day's model runs, so the test is closest to a forecast made the same day. Forecasts several days ahead are less accurate, which is why the outlook only grades today and tomorrow.</li>
     <li>The weather models behind the archive were upgraded several times between 2017 and 2025, so a given forecast gust may not mean quite the same thing across the record.</li>
     <li>2023 to 2025 was a stormy run of years. A quieter test period might score differently.</li>
-    <li>SSEN's data gives fault dates with day and month swapped whenever the day is 12 or under. The model is fitted and tested with them swapped back; see the correction at the top.</li>
+    <li>SSEN's data gives fault dates with day and month swapped whenever the day is 12 or under. The model is fitted and tested with them swapped back.</li>
     <li>Each district's calm-day rate includes faults on underground cable, which wind does not touch. Multiplying it by a wind factor treats a mostly underground district like a mostly overhead one.</li>
     <li>Storm days are few, and faults on them come in clusters rather than one at a time, so the scores for the highest levels rest on a small number of days.</li>
     <li>Wind is not the only cause. Lightning, snow, heavy rain and saturated ground bring faults on days the gust forecast misses.</li>

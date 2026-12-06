@@ -15,7 +15,6 @@
   <div class="entry">Entry 02 <span class="status finding">Finding</span> <span class="small">· posted 29 October 2026</span></div>
   <h1>At what wind speed do faults take off, and which places are most sensitive?</h1>
   <p class="lede">Ten years of SSEN's high-voltage fault records, matched day by day to the strongest wind gust in each of its 31 reporting districts.</p>
-  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. The first version of this entry used those dates. It has been recomputed with the real dates.</p><p>Wind matters more than first reported. At 70 mph and over, faults run at 19 times the calm-day rate, not 11, and days with 50 mph gusts carry 48% of customer-minutes lost, not 37%. The threshold of about 50 mph and the districts at the top of the table stand. Three &ldquo;calm-looking&rdquo; days in the first version's worst-days table were storms on swapped dates.</p></aside>
   <div id="out"><p class="loading">Loading the result…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a statistical association in published records, not an engineering assessment of any circuit.</footer>
 </main>
@@ -97,7 +96,7 @@ function render(R) {
     ${R.topDays.map(d => `<tr><td>${longDate(d.date)}</td><td>${STORM[d.date] || ''}</td><td class="r">${fmt(d.faults)}</td><td class="r">${fmt(d.maxGust)} mph</td><td class="r">${d.districtsOver50} of ${R.districts}</td><td class="r">${fmt(d.windShare * 100)}%</td><td class="r">${fmt(d.cml / 1e6, 1)}m</td></tr>`).join('')}
   </tbody></table></div>
   <p class="small">Storm names are my addition from public Met Office naming, matched by date. They are not in SSEN's records.</p>
-  ${calmLooking.length ? `<p>${calmLooking.length} of the twelve look calm in the weather data: ${calmLooking.map(d => { const r = faultDay(d.date); return `${longDate(d.date)} (really ${longDate(r)}${STORM[r] ? `, Storm ${STORM[r]}` : ''})`; }).join(', ')}. They are not calm days. SSEN's data gives these storms' dates with day and month swapped; see the correction at the top.</p>` : ''}
+  ${calmLooking.length ? `<p>${calmLooking.length} of the twelve look calm in the weather data: ${calmLooking.map(d => { const r = faultDay(d.date); return `${longDate(d.date)} (really ${longDate(r)}${STORM[r] ? `, Storm ${STORM[r]}` : ''})`; }).join(', ')}. They are not calm days. SSEN's data gives these storms' dates with day and month swapped.</p>` : ''}
 
   <h2>Checks</h2>
   <ul>

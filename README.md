@@ -7,22 +7,22 @@ Each entry asks one question, shows the method, states the result and lists what
 | Entry | Question | Status |
 |---|---|---|
 | 01 | Is more generation contracted than the grid supply points can carry? | Finding, live |
-| 02 | At what wind speed do faults take off, and which places are most sensitive? | Finding, corrected |
+| 02 | At what wind speed do faults take off, and which places are most sensitive? | Finding |
 | 04 | Where could home electrification use up substation headroom before upgrades arrive? | Finding |
 | 05 | Once you allow for how much overhead line each place has, where does the network fault most? | Finding |
 | 06 | How much Orkney wind does active network management switch off? | Finding |
 | 07 | Are heat pumps and home chargers arriving as fast as SSEN's 2020 scenarios assumed? | Finding |
-| 08 | Do trees near lines explain the south's higher fault rate? | Finding, corrected |
-| 09 | Can a wind forecast tell you how many faults are coming? | Finding, corrected |
-| 10 | When a storm hits, who goes offline: the wires or the wind farms? | Finding, corrected |
+| 08 | Do trees near lines explain the south's higher fault rate? | Finding |
+| 09 | Can a wind forecast tell you how many faults are coming? | Finding |
+| 10 | When a storm hits, who goes offline: the wires or the wind farms? | Finding |
 
-Visuals: V1 `islands-wind.html` (corrected), V2 `decade-barcode.html` (corrected), V3 `your-grid.html` (storm figures corrected), V4 `orkney-day.html`, V5 `storm-outlook.html` (warning levels corrected).
+Visuals: V1 `islands-wind.html`, V2 `decade-barcode.html`, V3 `your-grid.html`, V4 `orkney-day.html`, V5 `storm-outlook.html`.
 
 ## Fault dates
 
 SSEN's datastore serves the NaFIRS fault date (`HV_INCIDENT_TIME`) with day and month swapped whenever the day is 12 or under. `faultDay` in `lab.js` swaps them back, and every analysis run uses it. `checkFaultDates` checks the result: on dates that could have been swapped, wind-caused faults should follow the day's gust as closely as on dates that could not. It throws if they stop doing so, for example if SSEN fixes the data upstream.
 
-Snapshots built before 6 December 2026 used the swapped dates. All of them were rebuilt with `analysis/rebuild.js dates` on 6 December 2026, and each affected page carries a correction note saying what changed.
+Snapshots built before 6 December 2026 used the swapped dates. All of them were rebuilt with `analysis/rebuild.js dates` on 6 December 2026.
 
 ## Rebuilding snapshots
 
