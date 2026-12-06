@@ -115,7 +115,7 @@ function render(R) {
   <h2>Data and reproduction</h2>
   <p>Fault records: SSEN Distribution open data. Outage notices and wind output: <a href="https://bmrs.elexon.co.uk">Elexon</a> Insights Solution (REMIT and FUELHH datasets). Gusts: <a href="https://open-meteo.com">Open-Meteo</a> historical weather API (ERA5). The result file is <a href="data/10-storms.json">data/10-storms.json</a>; the script, <span class="n">10-run.html</span>, is in the <a href="https://github.com/nirdeshacharya/grid-labs/tree/main/analysis">analysis folder</a> and runs in a browser.</p>`;
 }
-getJSON('data/10-storms.json?v=2').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
+getJSON('data/10-storms.json?v=3').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
 </script>
 </body>
 </html>

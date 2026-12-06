@@ -179,7 +179,7 @@ function setup() {
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); pos = layout(mode); paint(); }, 150); });
   darkMQ.addEventListener('change', () => { days.forEach(d => d.fill = null); const R2 = ramp(); $('#ramp').style.background = `linear-gradient(90deg, ${[0, .25, .5, .75, 1].map(t => colour(t, R2)).join(',')})`; paint(); });
 }
-getJSON('data/v2-days.json?v=2').then(d => { D = d; setup(); }).catch(e => { $('#caption').innerHTML = `<span class="err">The data could not be loaded: ${esc(e.message)}.</span>`; });
+getJSON('data/v2-days.json?v=3').then(d => { D = d; setup(); }).catch(e => { $('#caption').innerHTML = `<span class="err">The data could not be loaded: ${esc(e.message)}.</span>`; });
 </script>
 </body>
 </html>

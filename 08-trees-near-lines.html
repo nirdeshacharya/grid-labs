@@ -26,11 +26,11 @@
 <body>
 <header class="top"><div><a class="home" href="./">Grid Labs</a><nav><a href="./">All entries</a></nav></div></header>
 <main>
-  <div class="entry">Entry 08 <span class="status revising">Being revised</span> <span class="small">· posted 21 November 2026</span></div>
+  <div class="entry">Entry 08 <span class="status finding">Finding</span> <span class="small">· posted 21 November 2026</span></div>
   <h1>Do trees near lines explain the south's higher fault rate?</h1>
   <p class="lede">A satellite map of tree cover, read every 100 m along 32,000 km of 11 kV overhead line, set against ten years of faults SSEN put down to trees.</p>
   <p>Entry 05 found southern England's 11 kV lines fault about two-fifths more often per kilometre than the north of Scotland's, and that trees cause most of the difference. The obvious explanation is that the south's lines run past more trees. This entry measures that.</p>
-  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>Tree cover and fault rates here count whole years, so they stand. The calm-days-or-storms section matched each fault to its day's gust using those dates, so it is withdrawn until it is recomputed, along with the claim that most of the south's extra tree faults happen in calm weather.</p></aside>
+  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. The first version of this entry used those dates. It has been recomputed with the real dates.</p><p>Tree cover and fault rates count whole years and did not change. The split by weather did: 31% of southern tree faults came on calm days, not 46%, so the first version's claim that most of them happen in calm weather was wrong. Most still come in winds under 50 mph.</p></aside>
   <div id="out"><p class="loading">Loading the data…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a statistical comparison of published records and satellite land cover, not an engineering assessment of any circuit.</footer>
 </main>
@@ -103,7 +103,9 @@ function render(R) {
   <p class="small">Tree faults per 100 km a year. The middle row applies the south's rate in each tree-cover band to the north's mix of bands. Doing it the other way, the north with the south's tree cover, gives ${fmt(R.standard.northAtSouthCover, 2)}. The two give the range in the short answer.</p>
 
   <h2>Calm days or storms?</h2>
-  <p>Withdrawn on 6 December 2026. This section matched each tree fault to its day's gust, and about a third of fault dates in SSEN's data have day and month swapped, so the calm and stormy shares were wrong. It will return once recomputed. The gap in growing-tree faults above does not depend on the weather on any day.</p>
+  <div class="split">${['SEPD', 'SHEPD'].map(a => { const g = R.byGust[a], t = g.calm + g.mid + g.windy; return `<span class="lab">${a === 'SEPD' ? 'Southern England' : 'North of Scotland'}</span><span class="trk"><i style="width:${g.calm / t * 100}%;background:var(--good)" data-tip="Gusts under 30 mph: ${fmt(g.calm)} tree faults"></i><i style="width:${g.mid / t * 100}%;background:var(--na)" data-tip="30 to 50 mph: ${fmt(g.mid)}"></i><i style="width:${g.windy / t * 100}%;background:var(--crit)" data-tip="50 mph and over: ${fmt(g.windy)}"></i></span><span class="val">${fmt(t)}</span>`; }).join('')}</div>
+  <div class="key"><span><i class="sq" style="background:var(--good)"></i>Calm, gusts under 30 mph</span><span><i class="sq" style="background:var(--na)"></i>30 to 50 mph</span><span><i class="sq" style="background:var(--crit)"></i>50 mph and over</span></div>
+  <p>${(g => { const t = g.calm + g.mid + g.windy; return `In the south, ${pct(g.calm / t)} of tree faults came on calm days, ${pct(g.mid / t)} at 30 to 50 mph and ${pct(g.windy / t)} in gales`; })(R.byGust.SEPD)}. ${(g => { const t = g.calm + g.mid + g.windy; return `In the north, ${pct(g.windy / t)} came in gales and only ${pct(g.calm / t)} on calm days`; })(R.byGust.SHEPD)}, and northern tree faults jump in the big storm years (${Object.entries(R.byYear.SHEPD).filter(([, v]) => v > 450).map(([y]) => y).join(', ')}). So most of the south's tree faults happen outside gales. That fits the growing-tree gap above: trees reaching lines in ordinary weather, where tree cutting and line design would make the most difference.</p>
   <p class="small">Daily maximum gust for each fault's district, from the ERA5 data used in entry 02.</p>
 
   <h2>District by district</h2>
@@ -152,7 +154,7 @@ function render(R) {
   <p>Overhead lines: <b>${esc(R.sources.lines.name)}</b>, updated ${day(R.sources.lines.modified)}. Fault records: ${R.sources.faults.map((s, i) => `<b>${esc(s.name)}</b> (${['north of Scotland', 'southern England'][i]}), updated ${day(s.modified)}`).join('; ')}. SSEN Distribution open data. Land cover: <a href="https://esa-worldcover.org">ESA WorldCover</a> 10 m 2021 v200, © ESA WorldCover project, contains modified Copernicus Sentinel data (2021), CC BY 4.0.</p>
   <p>The result file is <a href="data/08-trees.json">data/08-trees.json</a>. The scripts are in the <a href="https://github.com/nirdeshacharya/grid-labs/tree/main/analysis">analysis folder</a>: <span class="n">08-run.html</span> does the work in a browser, with <span class="n">worldcover_proxy.py</span> letting it read the WorldCover tiles.</p>`;
 }
-getJSON('data/08-trees.json?v=3').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
+getJSON('data/08-trees.json?v=4').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
 </script>
 </body>
 </html>

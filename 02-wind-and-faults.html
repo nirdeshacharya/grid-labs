@@ -12,10 +12,10 @@
 <body>
 <header class="top"><div><a class="home" href="./">Grid Labs</a><nav><a href="./">All entries</a></nav></div></header>
 <main>
-  <div class="entry">Entry 02 <span class="status revising">Being revised</span> <span class="small">· posted 29 October 2026</span></div>
+  <div class="entry">Entry 02 <span class="status finding">Finding</span> <span class="small">· posted 29 October 2026</span></div>
   <h1>At what wind speed do faults take off, and which places are most sensitive?</h1>
   <p class="lede">Ten years of SSEN's high-voltage fault records, matched day by day to the strongest wind gust in each of its 31 reporting districts.</p>
-  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>The figures below were computed with those dates and are being recomputed. The error runs one way: storm faults landed on calm days, which raises the calm-day baseline and lowers the windy-day counts, so the multiples below understate how much wind drives faults. District rankings and intervals may change. The &ldquo;calm-looking&rdquo; days in the worst-days table are storms on swapped dates.</p></aside>
+  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. The first version of this entry used those dates. It has been recomputed with the real dates.</p><p>Wind matters more than first reported. At 70 mph and over, faults run at 19 times the calm-day rate, not 11, and days with 50 mph gusts carry 48% of customer-minutes lost, not 37%. The threshold of about 50 mph and the districts at the top of the table stand. Three &ldquo;calm-looking&rdquo; days in the first version's worst-days table were storms on swapped dates.</p></aside>
   <div id="out"><p class="loading">Loading the result…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a statistical association in published records, not an engineering assessment of any circuit.</footer>
 </main>
@@ -54,8 +54,8 @@ function render(R) {
   <div class="answer">
     <p>At about 50 mph. Below 40 mph wind makes almost no difference; above 50 mph the fault rate climbs steeply, to ${N(top.ratio, 0)} times the calm-day rate at 70 mph and over. Days that windy are ${pct(R.share.days, 1)} of the record but carry ${pct(R.share.faults)} of the faults and ${pct(R.share.cml)} of the customer-minutes lost.</p>
   </div>
-  <p>Which places are most sensitive is less certain. Mainland north-east Scotland comes out highest, with faults rising ${N(most.ratio, 0)}-fold in ${esc(name(most.key))} and ${N(second.ratio, 0)}-fold in ${esc(name(second.key))} on 50 mph days. But those districts had few such days, and Storm Arwen alone produced ${pct(most.worstShare)} of ${esc(name(most.key))}'s windy-day faults. Without its three worst days the figure falls to ${N(most.without3, 1)} times, in line with much of southern England.</p>
-  <p>The islands look tough at first, rising only ${islands.map(d => x1(d.ratio)).join(', ')} on 50 mph days. That is mostly because 50 mph is routine there. Measured against each district's own windiest 2% of days, Orkney, the Western Isles and Shetland rise ${islands.map(d => x1(d.own)).join(', ')}, close to the mainland middle of ${x1(ownMid)}. <a href="islands-wind.html">See this as an interactive chart</a>.</p>
+  <p>Which places are most sensitive is less certain. Mainland north-east Scotland comes out highest, with faults rising ${N(most.ratio, 0)}-fold in ${esc(name(most.key))} and ${N(second.ratio, 0)}-fold in ${esc(name(second.key))} on 50 mph days. But those districts had few such days, and Storm Arwen alone produced ${pct(most.worstShare)} of ${esc(name(most.key))}'s windy-day faults. Without its three worst days the figure falls to ${N(most.without3, 1)} times, about where the most sensitive southern districts sit.</p>
+  <p>The islands look tough at first, rising only ${islands.map(d => `${x1(d.ratio)} (${esc(name(d.key))})`).join(', ')} on 50 mph days. That is mostly because 50 mph is routine there. Measured against each district's own windiest 2% of days, ${islands.map(d => `${esc(name(d.key))} rises ${x1(d.own)}`).join(', ')}, around the mainland middle of ${x1(ownMid)}. <a href="islands-wind.html">See this as an interactive chart</a>.</p>
 
   <h2>Fault rate by gust strength</h2>
   <figure>
@@ -124,7 +124,7 @@ function render(R) {
     <li>Storms bring rain, lightning, snow and saturated ground as well as wind, so the ratios describe windy days, not wind alone.</li>
     <li>The intervals are still optimistic. Resampling whole days handles one storm's faults arriving together, but not storms that last several days.</li>
     <li>Overhead line length and tree cover by district are not used here, so a high ratio could reflect more exposed network, not weaker network.</li>
-    <li>Dates in the source are imperfect. ${N(R.faults.outsidePeriod)} records fall outside 2016 to 2025 and are left out. Dates with a day of 12 or under have day and month swapped in SSEN's data, which is why some records carry dates later than the file itself.</li>
+    <li>Dates in the source are imperfect. ${N(R.faults.outsidePeriod)} records fall outside 2016 to 2025 and are left out. Dates with a day of 12 or under have day and month swapped in SSEN's data, which is why some records carry dates later than the file itself. The analysis swaps them back.</li>
     <li>This is not a forecast: it shows how past faults lined up with past wind. A prediction for a coming storm would need testing against days held back from the analysis.</li>
     <li>SSEN publishes district short codes such as MELK and TAYCEN; the full names here are my reading of them.</li>
   </ul>
@@ -133,7 +133,7 @@ function render(R) {
   <p>Fault records: ${R.sources.map(s => `<b>${esc(s.name)}</b>, updated ${day(s.modified)}`).join('; ')}, SSEN Distribution open data. Weather: <a href="https://open-meteo.com">Open-Meteo</a> historical weather API.</p>
   <p>The result file is <a href="data/02-wind.json">data/02-wind.json</a>. The scripts that produced it are in the <a href="https://github.com/nirdeshacharya/grid-labs/tree/main/analysis">analysis folder</a> of the repository: <span class="n">fetch_wind.py</span> downloads the weather and <span class="n">02-run.html</span> joins it to the fault records in a browser.</p>`;
 }
-getJSON('data/02-wind.json').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
+getJSON('data/02-wind.json?v=2').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
 </script>
 </body>
 </html>

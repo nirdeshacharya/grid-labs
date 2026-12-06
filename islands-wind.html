@@ -42,7 +42,7 @@
   <div class="entry">Visual · from entry 02 <span class="small">· posted 6 November 2026</span></div>
   <h1>Are the islands tougher, or just windier?</h1>
   <p class="lede">Each line is one of SSEN's 31 fault-reporting districts: how many faults it has on a day, compared with its calmer days, as the wind rises. Switch how the wind is measured and watch where the islands go.</p>
-  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>The lines below were computed with those dates and are being recomputed. Storm faults landed on calm days, so every line is flatter than it should be. Whether the islands still look as tough as the mainland once that is fixed is an open question until then.</p></aside>
+  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. The first version of this chart used those dates. It has been recomputed with the real dates.</p><p>Every line is steeper than first drawn. In mph the islands still look tough; judged against each place's own weather they still do not.</p></aside>
 
   <div class="toggle"><span class="small">Measure the wind by</span>
     <div class="seg" id="mode"><button aria-pressed="true" data-m="mph">Speed, in mph</button><button aria-pressed="false" data-m="pct">How unusual it is there</button></div></div>
@@ -200,7 +200,7 @@ function setup() {
   $('#shows').textContent = `Wind speed alone makes the islands look resilient, because their networks see 50 mph so often that it barely registers. Judged against their own weather, ${low.length ? `${isl.filter(d => !low.includes(d)).map(d => name(d.key)).join(' and ')} respond much like the mainland, and ${low.map(d => name(d.key)).join(' and ')} somewhat less` : 'they respond much like the mainland'}. So the island networks are not clearly tougher. What hurts a network most is wind that is unusual for that place.`;
   $('#data').innerHTML = `High-voltage fault records from SSEN's NaFIRS datasets for both licence areas, ${esc(D.period[0].slice(0, 4))} to ${esc(D.period[1].slice(0, 4))}, with planned work removed as in entry 02. Daily maximum gusts from the <a href="https://open-meteo.com">Open-Meteo</a> historical weather API, one point per district. Points resting on fewer than ${D.minDays} days are left out, which is why some mph lines stop early. Built ${day(D.computed)} by <span class="n">analysis/v1-run.html</span>; data in <a href="data/v1-wind-curves.json">data/v1-wind-curves.json</a>.`;
 }
-getJSON('data/v1-wind-curves.json').then(d => { D = d; setup(); }).catch(e => { $('#caption').innerHTML = `<span class="err">The data could not be loaded: ${esc(e.message)}.</span>`; });
+getJSON('data/v1-wind-curves.json?v=2').then(d => { D = d; setup(); }).catch(e => { $('#caption').innerHTML = `<span class="err">The data could not be loaded: ${esc(e.message)}.</span>`; });
 </script>
 </body>
 </html>

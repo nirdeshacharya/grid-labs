@@ -117,7 +117,7 @@
     <dt>Your postcode</dt><dd>Located with postcodes.io. Nothing is stored.</dd>
     <dt>SSEN, live</dt><dd>Headroom, generation queue, outages, the transmission voltage from each grid supply point's transformer ratio, your local substation's area and your feeder's fault record.</dd>
     <dt>NESO, live</dt><dd>Generation mix, carbon intensity and the grid supply point lookup.</dd>
-    <dt>Built ahead</dt><dd>Supply areas, faults, storms and low-carbon counts, from SSEN's datasets and <a href="02-wind-and-faults.html">entry 02</a> and <a href="04-headroom-runout.html">entry 04</a>. The storm figures are being recomputed after a correction to SSEN's fault dates.</dd>
+    <dt>Built ahead</dt><dd>Supply areas, faults, storms and low-carbon counts, from SSEN's datasets and <a href="02-wind-and-faults.html">entry 02</a> and <a href="04-headroom-runout.html">entry 04</a>.</dd>
   </dl>
   <p class="small">Areas are simplified to about 100 m, so a postcode on a boundary can land next door.</p>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a summary of published data, not advice on connecting anything to the network.</footer>
@@ -362,7 +362,7 @@ async function tell(pcRaw) {
   const d = a.dist && A.districts[a.dist], dn = a.dist && DISTRICT[a.dist.split('/').slice(1).join('/')];
   if (d) {
     const routine = d.windyDays > 250, val = routine ? d.own : d.ratio, vals = Object.values(A.districts).map(x => routine ? x.own : x.ratio).filter(v => v != null);
-    cards.push(card(`Storm days in ${esc(dn)}`, `<p class="num">${fmt(val, 1)}<small>× the usual faults</small></p>${strip(vals, val, `${dn}: ${fmt(val, 1)} times; each tick is another district`, v => fmt(v, 0) + '×')}<p class="note">${routine ? `On its own windiest days. 50 mph is routine here (${fmt(d.windyDays)} days in ten years).` : `On days with 50 mph gusts (${fmt(d.windyDays)} in ten years).`}${d.windyDays < 70 && d.without3 ? ` Without its 3 worst days, roughly ${fmt(d.without3, 1)}×.` : ''} Likely an underestimate: <a href="02-wind-and-faults.html">entry 02</a> is being recomputed after a correction to SSEN's fault dates.</p>`));
+    cards.push(card(`Storm days in ${esc(dn)}`, `<p class="num">${fmt(val, 1)}<small>× the usual faults</small></p>${strip(vals, val, `${dn}: ${fmt(val, 1)} times; each tick is another district`, v => fmt(v, 0) + '×')}<p class="note">${routine ? `On its own windiest days. 50 mph is routine here (${fmt(d.windyDays)} days in ten years).` : `On days with 50 mph gusts (${fmt(d.windyDays)} in ten years).`}${d.windyDays < 70 && d.without3 ? ` Without its 3 worst days, roughly ${fmt(d.without3, 1)}×.` : ''} <a href="02-wind-and-faults.html">Entry 02</a></p>`));
     text.push(`In the ${esc(dn)} fault district, ${routine ? `its own windiest days bring about ${fmt(d.own, 1)} times the usual faults` : `days with 50 mph gusts bring about ${fmt(d.ratio, 1)} times the usual faults`}.`);
   }
 
@@ -397,7 +397,7 @@ async function tell(pcRaw) {
 async function start() {
   const hf = await latestResource('generation-availability-and-network-capacity', /headroom dashboard data/i);
   [A, head, outages, carbon, neso] = await Promise.all([
-    getJSON('data/v3-areas.json'), fetchAll(hf.id),
+    getJSON('data/v3-areas.json?v=2'), fetchAll(hf.id),
     fetchAll('d0ddd2de-30eb-49fc-a93e-f0044d507aac').catch(() => []),
     getJSON('https://api.carbonintensity.org.uk/regional').then(j => j.data[0].regions).catch(() => null),
     getJSON('https://api.neso.energy/api/3/action/datastore_search?limit=1000&resource_id=bbe2cc72-a6c6-46e6-8f4e-48b879467368').then(j => j.result.records).catch(() => [])]);

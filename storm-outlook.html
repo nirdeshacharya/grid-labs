@@ -33,7 +33,7 @@
   <div class="entry">Visual · from entry 09 <span class="small">· posted 22 November 2026</span></div>
   <h1>Storm fault outlook</h1>
   <p class="lede">The next five days of forecast wind for SSEN's 31 fault districts, and whether days like that have brought more high-voltage faults than normal.</p>
-  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>The warning levels come from entry 09's model, which was fitted with those dates and is being refitted. The forecast gusts are unaffected; treat the warning levels and their track record with extra caution until then.</p></aside>
+  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. Entry 09's model was first fitted with those dates.</p><p>The warning levels and their track record come from entry 09's model, now refitted with the real dates. The forecast gusts were never affected.</p></aside>
   <div id="out"><p class="loading">Loading the forecast…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a statistical estimate from published records and a public weather forecast; it is not a warning and not advice.</footer>
 </main>
@@ -57,7 +57,7 @@ const dayName = d => new Date(d + 'T12:00:00Z').toLocaleDateString('en-GB', { we
 const bandOf = (dist, g) => { const i = dist.gustAt.findIndex(c => g < c); return i < 0 ? dist.gustAt.length : i; };
 
 async function render() {
-  const M = await getJSON('data/09-outlook.json?v=2');
+  const M = await getJSON('data/09-outlook.json?v=3');
   const D = M.live.districts, T = M.tests[M.chosen], med = T.medianFaults;
   const fc = await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${D.map(d => d.lat).join(',')}&longitude=${D.map(d => d.lon).join(',')}&daily=wind_gusts_10m_max&wind_speed_unit=mph&timezone=Europe%2FLondon&forecast_days=5`);
   const list = Array.isArray(fc) ? fc : [fc], days = list[0].daily.time;
