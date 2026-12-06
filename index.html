@@ -15,6 +15,7 @@
   <h1>A notebook of experiments on SSEN's open network data</h1>
   <p class="lede">Each entry asks one question of the data published by Scottish and Southern Electricity Networks, shows how it was answered, and says what the answer cannot support.</p>
   <p>Grid Labs combines that data with other public sources to test ideas, so results here are provisional and some will turn out to be wrong.</p>
+  <aside class="correction"><p><b>Correction, 6 December 2026</b>SSEN's open data gives high-voltage fault dates with day and month swapped whenever the day is 12 or under, and I did not catch it. Entry 10 and V2 are corrected. Entries 02, 08 and 09, and V1 and V5, which match faults to the day's wind, are being recomputed; each says what is affected. Entries 01 and 04 to 07 and V3's other figures do not depend on the day and stand.</p></aside>
 
   <ol class="entries">
     <li>
@@ -30,7 +31,7 @@
       <div>
         <h3><a href="02-wind-and-faults.html">At what wind speed do faults take off, and which places are most sensitive?</a></h3>
         <p>Ten years of high-voltage fault records matched day by day to the strongest gust in each of SSEN's 31 districts.</p>
-        <div class="meta"><span class="status finding">Finding</span>Posted 29 October 2026 · snapshot</div>
+        <div class="meta"><span class="status revising">Being revised</span>Posted 29 October 2026 · snapshot · dates being corrected</div>
       </div>
     </li>
     <li>
@@ -69,16 +70,16 @@
       <span class="num">08</span>
       <div>
         <h3><a href="08-trees-near-lines.html">Do trees near lines explain the south's higher fault rate?</a></h3>
-        <p>Satellite tree cover read every 100 m along 32,000 km of 11 kV line, against ten years of tree faults. More trees explain part of the gap; calm-day faults explain more.</p>
-        <div class="meta"><span class="status finding">Finding</span>Posted 21 November 2026 · snapshot</div>
+        <p>Satellite tree cover read every 100 m along 32,000 km of 11 kV line, against ten years of tree faults. More trees explain a quarter to two-fifths of the gap; trees growing into southern lines explain about a third more.</p>
+        <div class="meta"><span class="status revising">Being revised</span>Posted 21 November 2026 · snapshot · weather split withdrawn</div>
       </div>
     </li>
     <li>
       <span class="num">09</span>
       <div>
         <h3><a href="09-forecasting-faults.html">Can a wind forecast tell you how many faults are coming?</a></h3>
-        <p>A simple model from six years of fault records and archived forecast gusts, tested on three years it never saw. It flags storm days but cannot count their faults.</p>
-        <div class="meta"><span class="status finding">Finding</span>Posted 22 November 2026 · snapshot</div>
+        <p>A simple model from six years of fault records and archived forecast gusts, tested on three years it never saw. Being refitted after a correction to the fault dates.</p>
+        <div class="meta"><span class="status revising">Being revised</span>Posted 22 November 2026 · snapshot</div>
       </div>
     </li>
     <li>
@@ -86,7 +87,7 @@
       <div>
         <h3><a href="10-storms-wires-or-windfarms.html">When a storm hits, who goes offline: the wires or the wind farms?</a></h3>
         <p>The 30 windiest days of 2017 to 2025 in SSEN's districts, against GB wind farms' outage notices and output. The network takes the hit; the wind farms keep generating.</p>
-        <div class="meta"><span class="status finding">Finding</span>Posted 22 November 2026 · snapshot</div>
+        <div class="meta"><span class="status finding">Finding</span>Posted 22 November 2026 · snapshot · corrected 6 December 2026</div>
       </div>
     </li>
   </ol>
@@ -98,7 +99,7 @@
       <div>
         <h3><a href="islands-wind.html">Are the islands tougher, or just windier?</a></h3>
         <p>An interactive chart from entry 02. Switch between measuring wind in mph and by how unusual it is for each place, and watch where the island districts go.</p>
-        <div class="meta">Posted 6 November 2026</div>
+        <div class="meta">Posted 6 November 2026 · being revised</div>
       </div>
     </li>
     <li>
@@ -106,7 +107,7 @@
       <div>
         <h3><a href="decade-barcode.html">How much of a decade's disruption happened on a handful of days?</a></h3>
         <p>Every day from 2016 to 2025 as one stripe, shaded by customer-minutes lost. Put the days in order and see how few of them hold half the total.</p>
-        <div class="meta">Posted 9 November 2026</div>
+        <div class="meta">Posted 9 November 2026 · corrected 6 December 2026</div>
       </div>
     </li>
     <li>
@@ -130,7 +131,7 @@
       <div>
         <h3><a href="storm-outlook.html">Storm fault outlook</a></h3>
         <p>The live five-day gust forecast for SSEN's 31 districts, with a warning level for today and tomorrow and the track record behind it. From entry 09.</p>
-        <div class="meta">Posted 22 November 2026 · updates each time the page opens</div>
+        <div class="meta">Posted 22 November 2026 · updates each time the page opens · warning levels being revised</div>
       </div>
     </li>
   </ol>

@@ -27,6 +27,7 @@
   <h1>When a storm hits, who goes offline: the wires or the wind farms?</h1>
   <p class="lede">The windiest days of 2017 to 2025 in SSEN's districts, set against GB wind farms' own outage notices and what they actually generated.</p>
   <p>Entries 02 and 09 looked at storms from the network's side. Storms also hit generation: wind turbines shut themselves down when the wind gets too strong. So on the worst days, does the grid lose its wind farms as well as its wires?</p>
+  <aside class="correction"><p><b>Corrected, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>The fault counts below now use the real dates. Storm days averaged 106 faults, not 77, and Storm Ciara brought 225, not 11. The days were chosen by wind and the wind farm figures were always on the right date, so the answer stands, and more strongly.</p></aside>
   <div id="out"><p class="loading">Loading the data…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This compares published records; it is not an assessment of any company's assets.</footer>
 </main>
@@ -76,7 +77,7 @@ function render(R) {
   <p class="small">Storm names are my addition from public Met Office naming, matched by date. Gusts are ERA5 reanalysis, as in entry 02; wind output is Elexon's half-hourly generation by fuel type; outage notices are Elexon's REMIT data.</p>
   <ul>
     <li>${longDate(worst.d)}${STORM[worst.d] ? `, Storm ${STORM[worst.d]},` : ''} brought the most SSEN faults, ${N(worst.faults)}. GB wind farms generated ${N(worst.wind.mean / 1000, 1)} GW on average that day.</li>
-    <li>Some of the windiest days brought few faults: ${quiet.map(d => `${longDate(d.d)} (${fmt(d.faults)})`).join(', ')}. Where the strongest winds fell matters, and entries 02 and 09 found faults recorded against later dates, which could also explain some of these.</li>
+    <li>Some of the windiest days brought few faults: ${quiet.map(d => `${longDate(d.d)} (${fmt(d.faults)})`).join(', ')}. Where the strongest winds fell matters: a storm whose core missed SSEN's lines raises the average gust without bringing down many of them.</li>
     <li>Wind output did dip on a few storm days: ${st.filter(d => d.wind.min != null && d.wind.min < 3000).map(d => `${longDate(d.d)}${STORM[d.d] ? ` (${STORM[d.d]})` : ''} fell to ${GW(d.wind.min)} GW`).join(', ')} for at least one half-hour. That could be the storm passing and the wind dropping, or turbines shutting down in the strongest gusts; half-hourly national totals cannot tell the two apart.</li>
     <li>Across the storm days, the ones that hit SSEN's network hardest were only loosely the ones with the most wind capacity in outage notices (rank correlation ${N(R.rankCorr.faultsVsRemit, 2)}).</li>
   </ul>
@@ -114,7 +115,7 @@ function render(R) {
   <h2>Data and reproduction</h2>
   <p>Fault records: SSEN Distribution open data. Outage notices and wind output: <a href="https://bmrs.elexon.co.uk">Elexon</a> Insights Solution (REMIT and FUELHH datasets). Gusts: <a href="https://open-meteo.com">Open-Meteo</a> historical weather API (ERA5). The result file is <a href="data/10-storms.json">data/10-storms.json</a>; the script, <span class="n">10-run.html</span>, is in the <a href="https://github.com/nirdeshacharya/grid-labs/tree/main/analysis">analysis folder</a> and runs in a browser.</p>`;
 }
-getJSON('data/10-storms.json?v=1').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
+getJSON('data/10-storms.json?v=2').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
 </script>
 </body>
 </html>

@@ -12,9 +12,10 @@
 <body>
 <header class="top"><div><a class="home" href="./">Grid Labs</a><nav><a href="./">All entries</a></nav></div></header>
 <main>
-  <div class="entry">Entry 02 <span class="status finding">Finding</span> <span class="small">· posted 29 October 2026</span></div>
+  <div class="entry">Entry 02 <span class="status revising">Being revised</span> <span class="small">· posted 29 October 2026</span></div>
   <h1>At what wind speed do faults take off, and which places are most sensitive?</h1>
   <p class="lede">Ten years of SSEN's high-voltage fault records, matched day by day to the strongest wind gust in each of its 31 reporting districts.</p>
+  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>The figures below were computed with those dates and are being recomputed. The error runs one way: storm faults landed on calm days, which raises the calm-day baseline and lowers the windy-day counts, so the multiples below understate how much wind drives faults. District rankings and intervals may change. The &ldquo;calm-looking&rdquo; days in the worst-days table are storms on swapped dates.</p></aside>
   <div id="out"><p class="loading">Loading the result…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a statistical association in published records, not an engineering assessment of any circuit.</footer>
 </main>
@@ -26,7 +27,7 @@ const DISTRICT = { 'N/EAST': 'North East Scotland', HIGH: 'Highland', TAYCEN: 'T
   REAS: 'Reading South', CHIC: 'Chichester', SALI: 'Salisbury', SLOU: 'Slough', YEOV: 'Yeovil', NEWB: 'Newbury', BOUR: 'Bournemouth', BRAC: 'Bracknell', ANDO: 'Andover', PORT: 'Portsmouth',
   ISLE: 'Isle of Wight', SOTN: 'Southampton', WLON: 'West London', EGHA: 'Egham' };
 // Named storms on those dates, from public Met Office naming. Added by me for orientation; not in SSEN's data.
-const STORM = { '2021-11-26': 'Arwen', '2022-02-18': 'Eunice', '2022-01-29': 'Malik', '2022-01-30': 'Corrie', '2025-01-24': 'Éowyn', '2023-12-27': 'Gerrit', '2023-02-17': 'Otto', '2023-10-19': 'Babet' };
+const STORM = { '2021-11-26': 'Arwen', '2022-02-18': 'Eunice', '2022-01-29': 'Malik', '2022-01-30': 'Corrie', '2025-01-24': 'Éowyn', '2023-12-27': 'Gerrit', '2023-02-17': 'Otto', '2023-10-19': 'Babet', '2017-12-07': 'Caroline', '2020-02-09': 'Ciara', '2020-02-16': 'Dennis', '2021-12-07': 'Barra', '2024-12-07': 'Darragh', '2025-08-04': 'Floris', '2025-10-03': 'Amy' };
 const N = (v, d = 0) => `<b class="n">${fmt(v, d)}</b>`;
 const pct = (v, d = 0) => `<b class="n">${fmt(v * 100, d)}%</b>`;
 const x1 = v => v == null ? 'n/a' : fmt(v, v < 10 ? 1 : 0) + '×';
@@ -96,7 +97,7 @@ function render(R) {
     ${R.topDays.map(d => `<tr><td>${longDate(d.date)}</td><td>${STORM[d.date] || ''}</td><td class="r">${fmt(d.faults)}</td><td class="r">${fmt(d.maxGust)} mph</td><td class="r">${d.districtsOver50} of ${R.districts}</td><td class="r">${fmt(d.windShare * 100)}%</td><td class="r">${fmt(d.cml / 1e6, 1)}m</td></tr>`).join('')}
   </tbody></table></div>
   <p class="small">Storm names are my addition from public Met Office naming, matched by date. They are not in SSEN's records.</p>
-  ${calmLooking.length ? `<p>${calmLooking.length} of the twelve look calm in the weather data but not in SSEN's records: ${calmLooking.map(d => longDate(d.date)).join(', ')}. On each, SSEN's engineers recorded wind or falling trees as the cause of more than 90% of faults, and flagged most as exceptional events. The fault times are spread through the day, so this does not look like records entered in bulk. The likelier explanation is that the weather data missed the wind: one point per district cannot see a squall line or a local gale, and two of the dates are in summer, when trees in full leaf come down in lower winds. Either way it means the analysis understates how much wind drives faults.</p>` : ''}
+  ${calmLooking.length ? `<p>${calmLooking.length} of the twelve look calm in the weather data: ${calmLooking.map(d => { const r = faultDay(d.date); return `${longDate(d.date)} (really ${longDate(r)}${STORM[r] ? `, Storm ${STORM[r]}` : ''})`; }).join(', ')}. They are not calm days. SSEN's data gives these storms' dates with day and month swapped; see the correction at the top.</p>` : ''}
 
   <h2>Checks</h2>
   <ul>
@@ -123,7 +124,7 @@ function render(R) {
     <li>Storms bring rain, lightning, snow and saturated ground as well as wind, so the ratios describe windy days, not wind alone.</li>
     <li>The intervals are still optimistic. Resampling whole days handles one storm's faults arriving together, but not storms that last several days.</li>
     <li>Overhead line length and tree cover by district are not used here, so a high ratio could reflect more exposed network, not weaker network.</li>
-    <li>Dates in the source are imperfect. ${N(R.faults.outsidePeriod)} records fall outside 2016 to 2025 and are left out. Some carry dates later than the file itself, which points to date errors that may also affect records inside the period.</li>
+    <li>Dates in the source are imperfect. ${N(R.faults.outsidePeriod)} records fall outside 2016 to 2025 and are left out. Dates with a day of 12 or under have day and month swapped in SSEN's data, which is why some records carry dates later than the file itself.</li>
     <li>This is not a forecast: it shows how past faults lined up with past wind. A prediction for a coming storm would need testing against days held back from the analysis.</li>
     <li>SSEN publishes district short codes such as MELK and TAYCEN; the full names here are my reading of them.</li>
   </ul>

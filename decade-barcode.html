@@ -34,6 +34,7 @@
   <div class="entry">Visual · from entry 02 <span class="small">· posted 9 November 2026</span></div>
   <h1>How much of a decade's disruption happened on a handful of days?</h1>
   <p class="lede">Every day from 2016 to 2025 is one thin stripe, one row per year. The stronger its colour, the more customer-minutes of supply were lost to high-voltage faults that began that day, across both of SSEN's licence areas.</p>
+  <aside class="correction"><p><b>Corrected, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>Each day's faults and customer-minutes now sit on their real date. Storms Ciara, Darragh, Floris and Amy, which had been scattered onto calm days, are back where they belong.</p></aside>
 
   <div class="toggle"><span class="small">Arrange the days</span>
     <div class="seg" id="mode"><button aria-pressed="true" data-m="date">In date order</button><button aria-pressed="false" data-m="rank">Worst day first</button></div></div>
@@ -65,7 +66,7 @@
 <script src="lab.js"></script>
 <script>
 // Named storms on those dates, from public Met Office naming. Added by me for orientation; not in SSEN's data.
-const STORM = { '2021-11-26': 'Storm Arwen', '2022-02-18': 'Storm Eunice', '2022-01-29': 'Storm Malik', '2022-01-30': 'Storm Corrie', '2025-01-24': 'Storm Éowyn', '2023-12-27': 'Storm Gerrit', '2023-02-17': 'Storm Otto', '2023-10-19': 'Storm Babet' };
+const STORM = { '2021-11-26': 'Storm Arwen', '2022-02-18': 'Storm Eunice', '2022-01-29': 'Storm Malik', '2022-01-30': 'Storm Corrie', '2025-01-24': 'Storm Éowyn', '2023-12-27': 'Storm Gerrit', '2023-02-17': 'Storm Otto', '2023-10-19': 'Storm Babet', '2017-12-07': 'Storm Caroline', '2020-02-09': 'Storm Ciara', '2020-02-16': 'Storm Dennis', '2021-12-07': 'Storm Barra', '2024-12-07': 'Storm Darragh', '2025-08-04': 'Storm Floris', '2025-10-03': 'Storm Amy' };
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches, darkMQ = matchMedia('(prefers-color-scheme: dark)');
 const COLS = 366, LABEL = 40, ROWH = 30, GAP = 6;
 const longDate = s => new Date(s + 'T12:00:00').toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
@@ -178,7 +179,7 @@ function setup() {
   let rt; addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => { size(); pos = layout(mode); paint(); }, 150); });
   darkMQ.addEventListener('change', () => { days.forEach(d => d.fill = null); const R2 = ramp(); $('#ramp').style.background = `linear-gradient(90deg, ${[0, .25, .5, .75, 1].map(t => colour(t, R2)).join(',')})`; paint(); });
 }
-getJSON('data/v2-days.json').then(d => { D = d; setup(); }).catch(e => { $('#caption').innerHTML = `<span class="err">The data could not be loaded: ${esc(e.message)}.</span>`; });
+getJSON('data/v2-days.json?v=2').then(d => { D = d; setup(); }).catch(e => { $('#caption').innerHTML = `<span class="err">The data could not be loaded: ${esc(e.message)}.</span>`; });
 </script>
 </body>
 </html>

@@ -19,10 +19,11 @@
 <body>
 <header class="top"><div><a class="home" href="./">Grid Labs</a><nav><a href="./">All entries</a></nav></div></header>
 <main>
-  <div class="entry">Entry 09 <span class="status finding">Finding</span> <span class="small">· posted 22 November 2026</span></div>
+  <div class="entry">Entry 09 <span class="status revising">Being revised</span> <span class="small">· posted 22 November 2026</span></div>
   <h1>Can a wind forecast tell you how many faults are coming?</h1>
   <p class="lede">A simple model built from six years of SSEN fault records and the gusts weather models forecast, tested on the three years it never saw.</p>
   <p>Entry 02 showed how fault rates climb with wind. This entry asks whether that is enough to look ahead: given tomorrow's forecast gusts, how many high-voltage faults should SSEN's network expect? The answer decides whether the <a href="storm-outlook.html">storm fault outlook</a> is worth publishing.</p>
+  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>The model below was fitted and tested with those dates, so on about a third of days it was linking faults to the wrong day's wind. Its scores, including that it removes only 2% of the error and badly underestimates big storms, are likely too pessimistic and are being recomputed. The days where the records and the weather disagree are storms on swapped dates.</p></aside>
   <div id="out"><p class="loading">Loading the data…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This tests a statistical model on past records; it is not an operational forecast.</footer>
 </main>
@@ -32,7 +33,7 @@ const N = (v, d = 0) => `<b class="n">${fmt(v, d)}</b>`;
 const pct = v => `<b class="n">${fmt(v * 100)}%</b>`;
 const longDate = s => new Date(s + 'T12:00:00Z').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 // Named storms, from public Met Office naming, as in entry 02
-const STORM = { '2023-02-17': 'Otto', '2023-10-19': 'Babet', '2023-10-20': 'Babet', '2023-11-02': 'Ciarán', '2023-12-07': 'Elin', '2023-12-21': 'Pia', '2023-12-27': 'Gerrit', '2024-01-02': 'Henk', '2024-01-21': 'Isha', '2024-01-23': 'Jocelyn', '2024-10-13': 'Ashley', '2024-11-23': 'Bert', '2024-12-07': 'Darragh', '2025-01-24': 'Éowyn' };
+const STORM = { '2023-02-17': 'Otto', '2023-10-19': 'Babet', '2023-10-20': 'Babet', '2023-11-02': 'Ciarán', '2023-12-07': 'Elin', '2023-12-21': 'Pia', '2023-12-27': 'Gerrit', '2024-01-02': 'Henk', '2024-01-21': 'Isha', '2024-01-23': 'Jocelyn', '2024-10-13': 'Ashley', '2024-11-23': 'Bert', '2024-12-07': 'Darragh', '2025-01-24': 'Éowyn', '2017-12-07': 'Caroline', '2021-12-07': 'Barra', '2025-08-04': 'Floris', '2025-10-03': 'Amy' };
 
 function series(T) {
   const S = T.series, W = 700, H = 220, L = 34, R = 8, Tp = 8, B = 22, ymax = Math.ceil(Math.max(...S.map(s => Math.max(s[1], s[2]))) / 50) * 50;
@@ -78,7 +79,7 @@ function render(R) {
   <div class="scroll"><table><thead><tr><th>Date</th><th class="r">Faults</th><th class="r">Put down to wind or trees</th><th class="r">Highest gust, any district</th></tr></thead><tbody>
     ${[...R.mismatchDays].sort((a, b) => b.faults - a.faults).slice(0, 6).map(m => `<tr><td>${longDate(m.d)}</td><td class="r">${fmt(m.faults)}</td><td class="r">${fmt(m.windShare * 100)}%</td><td class="r">${fmt(m.maxGust)} mph</td></tr>`).join('')}
   </tbody></table></div>
-  <p>No wind forecast could predict these. They look like faults recorded against the wrong date, the same problem entry 02 found, though the data cannot prove it. Leaving them out changes the scores little, as the last row of the table shows.</p>
+  ${(shown => { const sw = shown.filter(m => +m.d.slice(8) <= 12); return sw.length ? `<p>${sw.length === shown.length ? 'All of these' : `${sw.length} of these ${shown.length}`} have a day of 12 or under, and SSEN's data gives fault dates with day and month swapped whenever the day is 12 or under. So they are storms on the wrong date: ${sw.slice(0, 3).map(m => { const r = faultDay(m.d); return `${longDate(m.d)} is really ${longDate(r)}${STORM[r] ? `, Storm ${STORM[r]}` : ''}`; }).join('; ')}. The model is being refitted with the real dates.</p>` : ''; })([...R.mismatchDays].sort((a, b) => b.faults - a.faults).slice(0, 6))}
 
   <h2>The worst days</h2>
   <div class="scroll"><table><thead><tr><th>Date</th><th>Named storm</th><th class="r">Actual</th><th class="r">Predicted</th><th class="r">Normal</th><th class="r">Highest district gust</th></tr></thead><tbody>
@@ -106,7 +107,7 @@ function render(R) {
     <li>Archived forecasts are the first hours of each day's model runs, so the test is closest to a forecast made the same day. Forecasts several days ahead are less accurate, which is why the outlook only grades today and tomorrow.</li>
     <li>The weather models behind the archive were upgraded several times between 2017 and 2025, so a given forecast gust may not mean quite the same thing across the record.</li>
     <li>2023 to 2025 was a stormy run of years. A quieter test period might score differently.</li>
-    <li>If faults from storm days were sometimes recorded against later dates, as the mismatched days suggest, the storm peaks the model learned from are too low, which would add to its underestimate of big storms.</li>
+    <li>The fit and test above used fault dates with day and month swapped on about a third of days, which flattens the storm peaks the model learned from. See the correction at the top.</li>
     <li>Each district's calm-day rate includes faults on underground cable, which wind does not touch. Multiplying it by a wind factor treats a mostly underground district like a mostly overhead one.</li>
     <li>Storm days are few, and faults on them come in clusters rather than one at a time, so the scores for the highest levels rest on a small number of days.</li>
     <li>Wind is not the only cause. Lightning, snow, heavy rain and saturated ground bring faults on days the gust forecast misses.</li>
@@ -122,7 +123,7 @@ function render(R) {
 function answer(R, T) {
   const w = T.worst.filter(d => d.maxGust >= 70).slice(0, 3);
   return `<p>Not well enough to count faults, but well enough to flag storm days. On the three test years the forecast gust removed only ${pct(T.skill)} of the error of assuming every day is normal, because ordinary days vary too much for wind to explain. It caught ${N(T.hits)} of the ${N(T.badDays)} days when faults reached at least twice a typical day, and on the biggest storms it expected far too few: ${w.map(d => `${fmt(d.predicted)} against ${fmt(d.actual)}`).join(', ')}.</p>
-    <p>Its warnings are worth more than its numbers. Of the ${N(T.flagged)} days it flagged, ${N(T.flagged - T.falseAlarms)} were busier than normal. That is why the <a href="storm-outlook.html">outlook</a> shows warning levels and their track record, not fault counts.</p>`;
+    <p>Its warnings are worth more than its numbers. Of the ${N(T.flagged)} days it flagged, ${N(T.flagged - T.falseAlarms)} were busier than normal${T.busyShare != null ? `, against ${fmt(T.busyShare * 100)}% of all days in the test years` : ''}. That is why the <a href="storm-outlook.html">outlook</a> shows warning levels and their track record, not fault counts.</p>`;
 }
 getJSON('data/09-outlook.json?v=2').then(render).catch(e => { $('#out').innerHTML = `<p class="err">The result file could not be loaded: ${esc(e.message)}.</p>`; });
 </script>

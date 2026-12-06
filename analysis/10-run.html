@@ -55,7 +55,7 @@ async function run() {
   status('reading faults and gusts…');
   const [W, n, s] = await Promise.all([getJSON('cache/wind.json'), fetchAll(HV.SHEPD, ['HV_INCIDENT_TIME', 'CAUSE_CODE', 'HV_CUST_AFF']), fetchAll(HV.SEPD, ['HV_INCIDENT_TIME', 'CAUSE_CODE', 'HV_CUST_AFF'])]);
   const faults = {}, cust = {};
-  for (const r of [...n, ...s]) { if (PLANNED.has(String(r.CAUSE_CODE))) continue; const d = String(r.HV_INCIDENT_TIME).slice(0, 10); faults[d] = (faults[d] || 0) + 1; cust[d] = (cust[d] || 0) + (+r.HV_CUST_AFF || 0); }
+  for (const r of [...n, ...s]) { if (PLANNED.has(String(r.CAUSE_CODE))) continue; const d = faultDay(r.HV_INCIDENT_TIME); faults[d] = (faults[d] || 0) + 1; cust[d] = (cust[d] || 0) + (+r.HV_CUST_AFF || 0); }
   const keys = Object.keys(W.gust);
   const days = W.days.map((d, i) => ({ d, i, gusts: keys.map(k => W.gust[k][i]).filter(x => x != null) })).filter(x => x.d >= FROM && x.d <= TO && x.gusts.length)
     .map(x => ({ d: x.d, meanGust: x.gusts.reduce((a, b) => a + b, 0) / x.gusts.length, maxGust: Math.max(...x.gusts), over50: x.gusts.filter(g => g >= 50).length }));

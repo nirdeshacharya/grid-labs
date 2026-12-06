@@ -25,7 +25,7 @@ async function run() {
   const [n, s] = await Promise.all([fetchAll(HV.SHEPD, FIELDS), fetchAll(HV.SEPD, FIELDS)]);
   const f = Object.fromEntries(keys.map(k => [k, new Uint16Array(nDays)]));
   for (const [area, rows] of [['SHEPD', n], ['SEPD', s]]) for (const r of rows) {
-    const d = f[area + '/' + r.DISTRICT_SHORT_CODE], i = dayIx.get(String(r.HV_INCIDENT_TIME).slice(0, 10));
+    const d = f[area + '/' + r.DISTRICT_SHORT_CODE], i = dayIx.get(faultDay(r.HV_INCIDENT_TIME));
     if (d && i != null && !PLANNED_CAUSES.has(String(r.CAUSE_CODE))) d[i]++;
   }
   const districts = keys.map(k => {

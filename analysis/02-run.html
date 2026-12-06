@@ -31,7 +31,7 @@ async function run() {
   const dropped = { outsidePeriod: 0, unknownDistrict: 0, planned: 0 };
   let used = 0;
   for (const [area, rows] of [['SHEPD', n], ['SEPD', s]]) for (const r of rows) {
-    const d = D[area + '/' + r.DISTRICT_SHORT_CODE], i = dayIx.get(String(r.HV_INCIDENT_TIME).slice(0, 10));
+    const d = D[area + '/' + r.DISTRICT_SHORT_CODE], i = dayIx.get(faultDay(r.HV_INCIDENT_TIME));
     if (!d) { dropped.unknownDistrict++; continue; }
     if (i == null) { dropped.outsidePeriod++; continue; }
     if (PLANNED_CAUSES.has(String(r.CAUSE_CODE))) { dropped.planned++; continue; }
@@ -43,6 +43,7 @@ async function run() {
   // network-wide daily totals, used to find and leave out the biggest storms
   const byDay = wind.days.map((date, i) => ({ i, date, faults: keys.reduce((a, k) => a + D[k].f[i], 0), wind: keys.reduce((a, k) => a + D[k].w[i], 0), exc: keys.reduce((a, k) => a + D[k].x[i], 0),
     cml: Math.round(keys.reduce((a, k) => a + D[k].cml[i], 0)), maxGust: Math.max(...keys.map(k => wind.gust[k][i] ?? 0)), districtsOver50: keys.filter(k => wind.gust[k][i] >= WINDY).length }));
+  const dateCheck = checkFaultDates(wind.days, byDay.map(d => d.wind), byDay.map(d => d.maxGust));
   const ranked = [...byDay].sort((a, b) => b.faults - a.faults);
   const bigStorms = ranked.filter(d => d.districtsOver50 > 0).slice(0, 3);   // the three worst windy days
   const skip = new Set(bigStorms.map(d => d.i));
@@ -93,7 +94,7 @@ async function run() {
 
   return {
     computed: new Date().toISOString(), period: [wind.days[0], wind.days.at(-1)], districts: keys.length, districtDays: tot(all.bins, b => b.days),
-    faults: { published: n.length + s.length, used, ...dropped },
+    faults: { published: n.length + s.length, used, ...dropped }, dateCheck,
     sources: [{ name: mn.result.name + ' (SHEPD)', modified: mn.result.last_modified }, { name: ms.result.name + ' (SEPD)', modified: ms.result.last_modified }],
     thresholds: { calmBelow: CALM, windyFrom: WINDY }, windCauses: [...WIND_CAUSES], plannedCauses: [...PLANNED_CAUSES], bootstrap: BOOT,
     bins: all.bins, share: share(all.bins), byDistrict: all.districts,

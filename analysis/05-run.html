@@ -66,7 +66,7 @@ async function run() {
     const key = keyOf(area, r), d = area + '/' + r.DISTRICT_SHORT_CODE, e = key && feeders.get(key);
     if (key) { const pk = key.split(':').slice(0, 2).join(':'), pd = primDist.get(pk) || primDist.set(pk, {}).get(pk); pd[d] = (pd[d] || 0) + 1; }
     if (e) e.dist[d] = (e.dist[d] || 0) + 1;                     // every fault on the feeder votes for its district
-    if (String(r.EQUIPMENT_CODE) === '1') rows.push({ area, key, e, d, y, v: volt(r.VOLTAGE_1), day: String(r.HV_INCIDENT_TIME).slice(0, 10), cause: r.CAUSE });   // 1 = overhead lines
+    if (String(r.EQUIPMENT_CODE) === '1') rows.push({ area, key, e, d, y, v: volt(r.VOLTAGE_1), day: faultDay(r.HV_INCIDENT_TIME), cause: r.CAUSE });   // 1 = overhead lines
   }
 
   // 3. each feeder belongs to the district most of its faults name, or failing that its primary's

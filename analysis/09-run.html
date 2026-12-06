@@ -30,7 +30,7 @@ async function run() {
   const F = Object.fromEntries(keys.map(k => [k, new Uint16Array(days.length)])), windy = new Uint16Array(days.length);
   for (const [area, rows] of [['SHEPD', n], ['SEPD', s]]) for (const r of rows) {
     if (PLANNED.has(String(r.CAUSE_CODE))) continue;
-    const i = ix.get(String(r.HV_INCIDENT_TIME).slice(0, 10)), f = F[area + '/' + r.DISTRICT_SHORT_CODE];
+    const i = ix.get(faultDay(r.HV_INCIDENT_TIME)), f = F[area + '/' + r.DISTRICT_SHORT_CODE];
     if (i != null && f) { f[i]++; if (/wind|gale|tree/i.test(r.CAUSE || '')) windy[i]++; }
   }
   // records out of step with the weather: a day whose faults are mostly put down to wind or trees, although no district
@@ -97,7 +97,9 @@ async function run() {
       return { lo, hi: Number.isFinite(levels[j + 1]) ? levels[j + 1] : null, days: rs.length, meanActual: r2(rs.reduce((s, r) => s + r.a, 0) / Math.max(1, rs.length)), meanPredicted: r2(rs.reduce((s, r) => s + r.p, 0) / Math.max(1, rs.length)), p10: rs.length ? r2(q(ratio, 0.1)) : null, p90: rs.length ? r2(q(ratio, 0.9)) : null }; });
     const worst = [...rows].sort((a, b) => b.a - a.a).slice(0, 12).map(r => ({ d: r.d, actual: r.a, predicted: Math.round(r.p), normal: Math.round(r.nv), maxGust: Math.round(r.maxG) }));
     return { days: rows.length, medianFaults: med, mae: r2(mae), maeNoWind: r2(maeN), skill: r3(1 - mae / maeN), r: r3(cov / (sp * sa)),
-      badDays: bad.length, hits, hitRate: r3(hits / Math.max(1, bad.length)), flagged: flagged.length, falseAlarms, falseAlarmRate: r3(falseAlarms / Math.max(1, flagged.length)), calib, worst,
+      badDays: bad.length, hits, hitRate: r3(hits / Math.max(1, bad.length)), flagged: flagged.length, falseAlarms, falseAlarmRate: r3(falseAlarms / Math.max(1, flagged.length)),
+      busyShare: r3(rows.filter(r => r.a >= 1.2 * med).length / rows.length),   // base rate: share of all days that clear the bar a warning is judged by
+      calib, worst,
       series: rows.map(r => [r.d, r.a, Math.round(r.p * 10) / 10]) };
   }
   // choose the version on 2021-2022 only, fitting on 2017-2020, so the test years play no part in the choice

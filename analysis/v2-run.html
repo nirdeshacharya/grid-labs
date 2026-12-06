@@ -21,13 +21,14 @@ async function run() {
     getJSON(CKAN + 'resource_show?id=' + HV.SHEPD), getJSON(CKAN + 'resource_show?id=' + HV.SEPD)]);
   const faults = new Array(n).fill(0), windFaults = new Array(n).fill(0), cml = new Array(n).fill(0);
   for (const [area, rows] of [['SHEPD', a], ['SEPD', b]]) for (const r of rows) {
-    const i = dayIx.get(String(r.HV_INCIDENT_TIME).slice(0, 10));
+    const i = dayIx.get(faultDay(r.HV_INCIDENT_TIME));
     if (i == null || !wind.gust[area + '/' + r.DISTRICT_SHORT_CODE] || PLANNED_CAUSES.has(String(r.CAUSE_CODE))) continue;
     faults[i]++; cml[i] += +r.HV_CUST_MINS_LOST || 0; if (WIND_CAUSES.has(String(r.CAUSE_CODE))) windFaults[i]++;
   }
   // strongest gust recorded at any district point that day
   const gust = wind.days.map((_, i) => Math.round(Math.max(...keys.map(k => wind.gust[k][i] ?? 0))));
-  return { computed: new Date().toISOString(), start: wind.days[0], end: wind.days.at(-1),
+  const dateCheck = checkFaultDates(wind.days, windFaults, gust);
+  return { computed: new Date().toISOString(), start: wind.days[0], end: wind.days.at(-1), dateCheck,
     sources: [{ name: ma.result.name + ' (SHEPD)', modified: ma.result.last_modified }, { name: mb.result.name + ' (SEPD)', modified: mb.result.last_modified }],
     cml: cml.map(Math.round), faults, windFaults, gust };
 }

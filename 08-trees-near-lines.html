@@ -26,10 +26,11 @@
 <body>
 <header class="top"><div><a class="home" href="./">Grid Labs</a><nav><a href="./">All entries</a></nav></div></header>
 <main>
-  <div class="entry">Entry 08 <span class="status finding">Finding</span> <span class="small">· posted 21 November 2026</span></div>
+  <div class="entry">Entry 08 <span class="status revising">Being revised</span> <span class="small">· posted 21 November 2026</span></div>
   <h1>Do trees near lines explain the south's higher fault rate?</h1>
   <p class="lede">A satellite map of tree cover, read every 100 m along 32,000 km of 11 kV overhead line, set against ten years of faults SSEN put down to trees.</p>
   <p>Entry 05 found southern England's 11 kV lines fault about two-fifths more often per kilometre than the north of Scotland's, and that trees cause most of the difference. The obvious explanation is that the south's lines run past more trees. This entry measures that.</p>
+  <aside class="correction"><p><b>Correction pending, 6 December 2026</b>SSEN's open data gives the date of each high-voltage fault with the day and month swapped whenever the day is 12 or under, so a fault on 7 December 2024 appears as 12 July 2024. I did not catch it. On those dates, faults put down to wind follow the gust of the swapped date (correlation 0.54), not their own (0.01).</p><p>Tree cover and fault rates here count whole years, so they stand. The calm-days-or-storms section matched each fault to its day's gust using those dates, so it is withdrawn until it is recomputed, along with the claim that most of the south's extra tree faults happen in calm weather.</p></aside>
   <div id="out"><p class="loading">Loading the data…</p></div>
   <footer>Part of <a href="./">Grid Labs</a>. A personal project, built in my own time from public open data. Not an SSEN product and not SSEN's view. This is a statistical comparison of published records and satellite land cover, not an engineering assessment of any circuit.</footer>
 </main>
@@ -82,7 +83,7 @@ function render(R) {
 
   <h2>Short answer</h2>
   <div class="answer">
-    <p>Only partly. Southern 11 kV lines do run past more trees: ${pct(S.treeShare)} of the ground beside them is tree cover, against ${pct(Nn.treeShare)} in the north. But that explains roughly ${pct(expl[0])} to ${pct(expl[1])} of the gap in tree faults. With the same tree cover beside the line, southern lines still have about twice as many tree faults as northern ones, and most of theirs happen in calm weather rather than storms.</p>
+    <p>Only partly. Southern 11 kV lines do run past more trees: ${pct(S.treeShare)} of the ground beside them is tree cover, against ${pct(Nn.treeShare)} in the north. But that explains roughly ${pct(expl[0])} to ${pct(expl[1])} of the gap in tree faults. With the same tree cover beside the line, southern lines still have about twice as many tree faults as northern ones.</p>
   </div>
   <p>The clearest difference is in trees growing into the line rather than falling on it. Southern lines have ${N(V.growing.south, 2)} of those faults per 100 km a year, the north ${N(V.growing.north, 2)}: about ${fmt(V.growing.south / V.growing.north, 0)} times as many. Tree cover explains little of that (${pct(V.growing.explained[0])} to ${pct(V.growing.explained[1])}), and that kind of fault alone makes up about ${pct((V.growing.south - V.growing.north) / gap)} of the whole tree-fault gap.</p>
   <p>Where 20 to 30% of the ground beside the line is tree cover, southern lines have ${N(Sb[mid].treeRate, 1)} tree faults per 100 km a year and northern lines ${N(Nb[mid].treeRate, 1)}. In the most wooded band the gap widens to ${N(Sb[top].treeRate, 1)} against ${N(Nb[top].treeRate, 1)}. More trees means more tree faults in both areas, but each extra tree seems to matter more in the south.</p>
@@ -102,9 +103,7 @@ function render(R) {
   <p class="small">Tree faults per 100 km a year. The middle row applies the south's rate in each tree-cover band to the north's mix of bands. Doing it the other way, the north with the south's tree cover, gives ${fmt(R.standard.northAtSouthCover, 2)}. The two give the range in the short answer.</p>
 
   <h2>Calm days or storms?</h2>
-  <div class="split">${['SEPD', 'SHEPD'].map(a => { const g = R.byGust[a], t = g.calm + g.mid + g.windy; return `<span class="lab">${a === 'SEPD' ? 'Southern England' : 'North of Scotland'}</span><span class="trk"><i style="width:${g.calm / t * 100}%;background:var(--good)" data-tip="Gusts under 30 mph: ${fmt(g.calm)} tree faults"></i><i style="width:${g.mid / t * 100}%;background:var(--na)" data-tip="30 to 50 mph: ${fmt(g.mid)}"></i><i style="width:${g.windy / t * 100}%;background:var(--crit)" data-tip="50 mph and over: ${fmt(g.windy)}"></i></span><span class="val">${fmt(t)}</span>`; }).join('')}</div>
-  <div class="key"><span><i class="sq" style="background:var(--good)"></i>Calm, gusts under 30 mph</span><span><i class="sq" style="background:var(--na)"></i>30 to 50 mph</span><span><i class="sq" style="background:var(--crit)"></i>50 mph and over</span></div>
-  <p>${(g => `${pct(g.calm / (g.calm + g.mid + g.windy))} of southern tree faults happened on calm days and ${pct(g.windy / (g.calm + g.mid + g.windy))} in gales`)(R.byGust.SEPD)}. ${(g => `In the north it is the other way round: ${pct(g.calm / (g.calm + g.mid + g.windy))} on calm days and ${pct(g.windy / (g.calm + g.mid + g.windy))} in gales`)(R.byGust.SHEPD)}, and northern tree faults jump in the big storm years (${Object.entries(R.byYear.SHEPD).filter(([, v]) => v > 450).map(([y]) => y).join(', ')}). The south's extra tree faults are mostly not storms. They are trees reaching or dropping onto lines in ordinary weather, where tree cutting and line design would make the most difference.</p>
+  <p>Withdrawn on 6 December 2026. This section matched each tree fault to its day's gust, and about a third of fault dates in SSEN's data have day and month swapped, so the calm and stormy shares were wrong. It will return once recomputed. The gap in growing-tree faults above does not depend on the weather on any day.</p>
   <p class="small">Daily maximum gust for each fault's district, from the ERA5 data used in entry 02.</p>
 
   <h2>District by district</h2>

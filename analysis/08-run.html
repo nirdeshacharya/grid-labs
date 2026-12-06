@@ -107,7 +107,7 @@ async function run() {
     overhead++; if (!e) continue; matched++;
     e.f++; if (/tree/i.test(r.CAUSE || '')) { e.ft++; if (/growing/i.test(r.CAUSE)) e.grow++; else e.fall++;
       byYear[area][y] = (byYear[area][y] || 0) + 1;
-      const g = wind?.gust[area + '/' + r.DISTRICT_SHORT_CODE]?.[dayIx.get(String(r.HV_INCIDENT_TIME).slice(0, 10))];
+      const g = wind?.gust[area + '/' + r.DISTRICT_SHORT_CODE]?.[dayIx.get(faultDay(r.HV_INCIDENT_TIME))];
       byGust[area][g == null ? 'none' : g < 30 ? 'calm' : g >= 50 ? 'windy' : 'mid']++; }
   }
 
